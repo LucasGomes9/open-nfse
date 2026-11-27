@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — NT 009 release 2
+
+Layout `nt009` passa a seguir o bundle `esquemas-xsd-producao-restrita-20261124` (NT 009 v1.01, release 2, em Produção Restrita desde 24/11/2026). Só `tiposComplexos_v1.01.xsd` e `tiposSimples_v1.01.xsd` mudaram.
+
+### Changed (breaking, só `nt009`)
+
+- `indDest` (obrigatório) e `dest` saíram de `IBSCBS` e foram para a raiz de `infDPS`, logo após `toma`. `buildDps` sempre emite `indDest` (`0` sem `ibsCbs.destinatario`), mesmo sem o grupo IBS/CBS.
+- `serv` virou `ServNt009`: `comExt` é `ComExteriorNt009` (`nDI`→`nDUIMP`, `nRE`→`nDUE`, `vServMoeda`→`vFatura` opcional, novos `nFatura` e `nContCambio`) e `atvEvento` é `AtvEventoNt009` (novo `cMun`).
+- `comExt/mdPrestacao` usa o novo enum `ModoPrestacaoNt009`: no release 2, `3` é Movimento Temporário de PF e `4` é Consumo no Exterior; `5` (consumo concomitante) é novo.
+
+### Added (`nt009`)
+
+- `IBSCBS/condominios` (`RtcInfoCondominiosNt009`, subitem 99.05).
+- `valores/vAjusteBC/vAjusteBCIBSCBSComExt` (valor com sinal, `TSDec15V2Neg`).
+- `infNFSe/verCalcIBSCBS` na leitura da NFS-e.
+- Entradas novas em `FOREIGN_LAYOUT_FIELDS` para os campos que mudaram de lugar ou de nome.
+
 ## [0.12.0-rc.1] — 2026-11-03
 
 Release candidate (dist-tag `next`). Suporte a **dois leiautes simultâneos**: `nt004` (produção atual, bundle 20260727) e `nt009` (**NT 009/2026 release 1**, bundle `esquemas_prod_restrita_20261020`, produção em 01/12/2026). Os tipos e inputs `nt009` podem mudar entre RCs até a `0.12.0` final. Quem fica no `nt004` envia os mesmos XMLs da 0.11, mas recebe os pré-checks, resultados e mudanças do fake marcados como breaking abaixo — veja o [guia de migração](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md).

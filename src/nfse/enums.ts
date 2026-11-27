@@ -289,6 +289,15 @@ export enum ModoPrestacao {
   MovimentoTemporarioPF = '4',
 }
 
+export enum ModoPrestacaoNt009 {
+  Desconhecido = '0',
+  Transfronteirico = '1',
+  ConsumoNoBrasil = '2',
+  MovimentoTemporarioPF = '3',
+  ConsumoNoExterior = '4',
+  ConsumoConcomitante = '5',
+}
+
 export enum VinculoPrestacao {
   SemVinculo = '0',
   Controlada = '1',

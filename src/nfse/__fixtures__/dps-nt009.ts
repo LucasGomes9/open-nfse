@@ -53,6 +53,7 @@ function infDPSNt009Completa(): InfDPSNt009 {
         xBairro: 'Centro',
       },
     },
+    indDest: IndicadorDestinatario.TomadorEhDestinatario,
     serv: {
       locPrest: { cLocPrestacao: '2111300' },
       cServ: {
@@ -116,7 +117,6 @@ function infDPSNt009Completa(): InfDPSNt009 {
       // 99.03 exige cIndOp 02XXXX (E0902); 020101 admite imovel (E0928/E0932) e
       // exige gUnidImob (E0938).
       cIndOp: '020101',
-      indDest: IndicadorDestinatario.TomadorEhDestinatario,
       imovel: {
         cMun: '2111300',
         gLocacao: {

@@ -123,9 +123,10 @@ describe('validateDpsXml', () => {
 
   describe('layouts', () => {
     const xmlNt004 = buildDpsXml(minimalDps());
-    // nt009: finNFSe obrigatório após tpEmit e cNBS ainda é aceito, mas a ordem mudou (cNBS/cIntContrib antes de xDescServ).
+    // nt009: finNFSe obrigatório após tpEmit, indDest obrigatório após prest/toma (release 2) e cNBS ainda é aceito, mas a ordem mudou (cNBS/cIntContrib antes de xDescServ).
     const xmlNt009 = xmlNt004
       .replace('</tpEmit>', '</tpEmit><finNFSe>0</finNFSe>')
+      .replace('</prest>', '</prest><indDest>0</indDest>')
       .replace(/<cNBS>[^<]*<\/cNBS>/, '');
 
     it('DPS nt009 é válida no bundle nt009 e inválida no nt004', async () => {

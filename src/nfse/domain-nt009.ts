@@ -1,7 +1,8 @@
-// Tipos exclusivos do layout nt009 (NT 009 release 1 — bundle XSD
-// `schemas/1.01-nt009/`, `esquemas_prod_restrita_20261020.zip`). Os tipos
+// Tipos exclusivos do layout nt009 (NT 009 release 2 — bundle XSD
+// `schemas/1.01-nt009/`, `esquemas-xsd-producao-restrita-20261124.zip`). Os tipos
 // idênticos nos dois layouts ficam sem sufixo em `domain.ts`.
 import type {
+  AtvEvento,
   Emitente,
   Endereco,
   IdentificadorPessoa,
@@ -27,10 +28,15 @@ import type {
 } from './domain.js';
 import type {
   AmbienteGerador,
+  EnvioMDIC,
   FinalidadeNFSe,
   IndicadorDestinatario,
   IndicadorFinal,
+  MecanismoApoioComExPrestador,
+  MecanismoApoioComExTomador,
+  ModoPrestacaoNt009,
   MotivoEmissaoTomadorIntermediario,
+  MovimentacaoTemporariaBens,
   ProcessoEmissao,
   SituacaoNfse,
   TipoAjusteBCLocImoveisNt009,
@@ -41,7 +47,34 @@ import type {
   TipoEmitenteDps,
   TipoEnteGovernamental,
   TipoOperacao,
+  VinculoPrestacao,
 } from './enums.js';
+
+/** `TCComExterior` no nt009 (release 2): `vFatura`/`nFatura`, `nDUIMP`/`nDUE` e `nContCambio`. */
+export interface ComExteriorNt009 {
+  readonly mdPrestacao: ModoPrestacaoNt009;
+  readonly vincPrest: VinculoPrestacao;
+  readonly tpMoeda: string;
+  readonly nFatura?: string;
+  readonly vFatura?: number;
+  readonly mecAFComexP: MecanismoApoioComExPrestador;
+  readonly mecAFComexT: MecanismoApoioComExTomador;
+  readonly movTempBens: MovimentacaoTemporariaBens;
+  readonly nDUIMP?: string;
+  readonly nDUE?: string;
+  readonly mdic: EnvioMDIC;
+  readonly nContCambio?: string;
+}
+
+/** `TCAtvEvento` no nt009 (release 2): `cMun` opcional antes do `xs:choice`. */
+export interface AtvEventoNt009 extends AtvEvento {
+  readonly cMun?: string;
+}
+
+export interface ServNt009 extends Omit<Serv, 'comExt' | 'atvEvento'> {
+  readonly comExt?: ComExteriorNt009;
+  readonly atvEvento?: AtvEventoNt009;
+}
 
 /** `TCInfoPessoa` no nt009 — igual ao nt004, mas `xNome` passou a `minOccurs="0"`. */
 export interface InfoPessoaNt009 {
@@ -85,6 +118,7 @@ export interface ListaDocAjusteBCNt009 {
 export interface InfoAjusteBCNt009 {
   readonly ajusteIssqn?: AjusteBCIssqnNt009;
   readonly documentos?: ListaDocAjusteBCNt009;
+  readonly vAjusteBCIBSCBSComExt?: number;
 }
 
 export interface InfoValoresNt009 {
@@ -101,6 +135,37 @@ export interface RtcInfoBensMoveisNt009 {
   readonly xNCMBemMovel: string;
   /** Quantidade (`TSNum3Dig`, 1 a 3 dígitos) — mantida como string, como os demais `TSNum*`. */
   readonly qtdNCMBemMovel: string;
+}
+
+/** `TCRTCDetCobrancaCondominio` (`gDetCobranca`). */
+export interface RtcDetCobrancaCondominioNt009 {
+  readonly tpDetCobranca: string;
+  readonly xTpDetCobranca?: string;
+  readonly vDetCobranca: number;
+}
+
+/** `TCRTCCobrancaCondominio` (`gCobranca`). */
+export interface RtcCobrancaCondominioNt009 {
+  readonly tpCobranca: string;
+  readonly xTpCobranca?: string;
+  readonly vCobranca: number;
+  /** 0 a 20 ocorrências; array vazio é omitido na serialização. */
+  readonly gDetCobranca?: readonly RtcDetCobrancaCondominioNt009[];
+}
+
+/** `TCRTCDescontoCondominio` (`gDesconto`). */
+export interface RtcDescontoCondominioNt009 {
+  readonly tpDesconto: string;
+  readonly vDesconto: number;
+  readonly xTpDesconto: string;
+}
+
+/** `TCRTCInfoCondominios` (release 2) — só no subitem 99.05 do `cTribNac`. */
+export interface RtcInfoCondominiosNt009 {
+  readonly dVencOrig: Date;
+  readonly gCobranca: readonly RtcCobrancaCondominioNt009[];
+  /** 0 a 10 ocorrências; array vazio é omitido na serialização. */
+  readonly gDesconto?: readonly RtcDescontoCondominioNt009[];
 }
 
 /** `TCEnderImovel` — endereço nacional do imóvel (só CEP; `xBairro` opcional). */
@@ -174,7 +239,7 @@ export interface RtcInfoValoresIbsCbsNt009 {
   readonly trib: RtcInfoTribIbsCbsNt009;
 }
 
-/** `TCRTCInfoIBSCBS` no nt009 — `finNFSe` saiu daqui (vai na raiz de `infDPS`). */
+/** `TCRTCInfoIBSCBS` no nt009 — `finNFSe`, `indDest` e `dest` saíram daqui (vão na raiz de `infDPS`). */
 export interface RtcInfoIbsCbsNt009 {
   readonly indFinal?: IndicadorFinal;
   /** `minOccurs="0"` no nt009. */
@@ -182,11 +247,10 @@ export interface RtcInfoIbsCbsNt009 {
   readonly tpOper?: TipoOperacao;
   readonly gRefNFSe?: InfoRefNFSe;
   readonly tpEnteGov?: TipoEnteGovernamental;
-  readonly indDest: IndicadorDestinatario;
-  readonly dest?: RtcInfoDest;
   readonly imovel?: RtcInfoImovelNt009;
   /** 0 a 1000 ocorrências; array vazio é omitido na serialização. */
   readonly bensMoveis?: readonly RtcInfoBensMoveisNt009[];
+  readonly condominios?: RtcInfoCondominiosNt009;
   readonly valores: RtcInfoValoresIbsCbsNt009;
 }
 
@@ -223,8 +287,10 @@ export interface InfDPSNt009 {
   readonly subst?: Substituicao;
   readonly prest: InfoPrestador;
   readonly toma?: InfoPessoaNt009;
+  readonly indDest: IndicadorDestinatario;
+  readonly dest?: RtcInfoDest;
   readonly interm?: InfoPessoaNt009;
-  readonly serv: Serv;
+  readonly serv: ServNt009;
   readonly valores: InfoValoresNt009;
   readonly IBSCBS?: RtcInfoIbsCbsNt009;
 }
@@ -290,6 +356,7 @@ export interface InfNFSeNt009 {
   readonly xNBS?: string;
   readonly verAplic: string;
   readonly ambGer: AmbienteGerador;
+  readonly verCalcIBSCBS?: string;
   readonly tpEmis: TipoEmissao;
   readonly procEmi?: ProcessoEmissao;
   readonly cStat: SituacaoNfse;

@@ -7,8 +7,10 @@ import type {
   AjusteBCIssqnNt009,
   AtvEvento,
   AtvEventoIdentificacao,
+  AtvEventoNt009,
   BeneficioMunicipal,
   ComExterior,
+  ComExteriorNt009,
   CServ,
   DocAjusteBCNt009,
   DocDedRedNt004,
@@ -41,8 +43,11 @@ import type {
   LocPrest,
   ReferenciaDocDedRedNt004,
   RegTrib,
+  RtcCobrancaCondominioNt009,
+  RtcDescontoCondominioNt009,
   RtcDocumentoReferenciado,
   RtcInfoBensMoveisNt009,
+  RtcInfoCondominiosNt009,
   RtcInfoDest,
   RtcInfoIbsCbsNt004,
   RtcInfoIbsCbsNt009,
@@ -66,6 +71,7 @@ import type {
   RtcUnidadeImobiliariaNt009,
   RtcValoresBCImoveisNt009,
   Serv,
+  ServNt009,
   Signature,
   Substituicao,
   TribFederal,
@@ -149,7 +155,7 @@ function buildInfDPSNt004(inf: InfDPSNt004): object {
     prest: buildInfoPrestador(inf.prest),
     ...onlyDefined('toma', inf.toma && buildInfoPessoaNt004(inf.toma)),
     ...onlyDefined('interm', inf.interm && buildInfoPessoaNt004(inf.interm)),
-    serv: buildServ(inf.serv, 'nt004'),
+    serv: buildServNt004(inf.serv),
     valores: buildInfoValoresNt004(inf.valores),
     ...onlyDefined('IBSCBS', inf.IBSCBS && buildRtcInfoIbsCbsNt004(inf.IBSCBS)),
   };
@@ -172,8 +178,10 @@ function buildInfDPSNt009(inf: InfDPSNt009): object {
     ...onlyDefined('subst', inf.subst && buildSubstituicao(inf.subst)),
     prest: buildInfoPrestador(inf.prest),
     ...onlyDefined('toma', inf.toma && buildInfoPessoaNt009(inf.toma)),
+    indDest: inf.indDest,
+    ...onlyDefined('dest', inf.dest && buildRtcInfoDest(inf.dest)),
     ...onlyDefined('interm', inf.interm && buildInfoPessoaNt009(inf.interm)),
-    serv: buildServ(inf.serv, 'nt009'),
+    serv: buildServNt009(inf.serv),
     valores: buildInfoValoresNt009(inf.valores),
     ...onlyDefined('IBSCBS', inf.IBSCBS && buildRtcInfoIbsCbsNt009(inf.IBSCBS)),
   };
@@ -285,13 +293,24 @@ function buildEnderObraEvento(e: EnderObraEvento): object {
   return buildEnderecoSimples(e);
 }
 
-function buildServ(s: Serv, layout: Layout): object {
+function buildServNt004(s: Serv): object {
   return {
     locPrest: buildLocPrest(s.locPrest),
-    cServ: buildCServ(s.cServ, layout),
+    cServ: buildCServ(s.cServ, 'nt004'),
     ...onlyDefined('comExt', s.comExt && buildComExterior(s.comExt)),
     ...onlyDefined('obra', s.obra && buildInfoObra(s.obra)),
     ...onlyDefined('atvEvento', s.atvEvento && buildAtvEvento(s.atvEvento)),
+    ...onlyDefined('infoCompl', s.infoCompl && buildInfoCompl(s.infoCompl)),
+  };
+}
+
+function buildServNt009(s: ServNt009): object {
+  return {
+    locPrest: buildLocPrest(s.locPrest),
+    cServ: buildCServ(s.cServ, 'nt009'),
+    ...onlyDefined('comExt', s.comExt && buildComExteriorNt009(s.comExt)),
+    ...onlyDefined('obra', s.obra && buildInfoObra(s.obra)),
+    ...onlyDefined('atvEvento', s.atvEvento && buildAtvEventoNt009(s.atvEvento)),
     ...onlyDefined('infoCompl', s.infoCompl && buildInfoCompl(s.infoCompl)),
   };
 }
@@ -348,6 +367,23 @@ function buildComExterior(c: ComExterior): object {
   };
 }
 
+function buildComExteriorNt009(c: ComExteriorNt009): object {
+  return {
+    mdPrestacao: c.mdPrestacao,
+    vincPrest: c.vincPrest,
+    tpMoeda: c.tpMoeda,
+    ...onlyDefined('nFatura', c.nFatura),
+    ...onlyDefined('vFatura', mapIfDefined(c.vFatura, formatDecimal)),
+    mecAFComexP: c.mecAFComexP,
+    mecAFComexT: c.mecAFComexT,
+    movTempBens: c.movTempBens,
+    ...onlyDefined('nDUIMP', c.nDUIMP),
+    ...onlyDefined('nDUE', c.nDUE),
+    mdic: c.mdic,
+    ...onlyDefined('nContCambio', c.nContCambio),
+  };
+}
+
 function buildInfoObra(o: InfoObra): object {
   return {
     ...onlyDefined('inscImobFisc', o.inscImobFisc),
@@ -366,6 +402,16 @@ function buildAtvEvento(a: AtvEvento): object {
     xNome: a.xNome,
     dtIni: formatDate(a.dtIni),
     dtFim: formatDate(a.dtFim),
+    ...buildAtvEventoIdentificacao(a.identificacao),
+  };
+}
+
+function buildAtvEventoNt009(a: AtvEventoNt009): object {
+  return {
+    xNome: a.xNome,
+    dtIni: formatDate(a.dtIni),
+    dtFim: formatDate(a.dtFim),
+    ...onlyDefined('cMun', a.cMun),
     ...buildAtvEventoIdentificacao(a.identificacao),
   };
 }
@@ -417,6 +463,10 @@ function buildInfoAjusteBCNt009(a: InfoAjusteBCNt009): object | undefined {
       mapIfDefined(nonEmpty(a.documentos?.docAjusteBC), (docs) => ({
         docAjusteBC: docs.map(buildDocAjusteBCNt009),
       })),
+    ),
+    ...onlyDefined(
+      'vAjusteBCIBSCBSComExt',
+      mapIfDefined(a.vAjusteBCIBSCBSComExt, formatSignedDecimal),
     ),
   });
 }
@@ -594,10 +644,9 @@ function buildRtcInfoIbsCbsNt009(r: RtcInfoIbsCbsNt009): object {
     ...onlyDefined('tpOper', r.tpOper),
     ...onlyDefined('gRefNFSe', r.gRefNFSe && buildInfoRefNFSe(r.gRefNFSe)),
     ...onlyDefined('tpEnteGov', r.tpEnteGov),
-    indDest: r.indDest,
-    ...onlyDefined('dest', r.dest && buildRtcInfoDest(r.dest)),
     ...onlyDefined('imovel', r.imovel && buildRtcInfoImovelNt009(r.imovel)),
     ...onlyDefined('bensMoveis', nonEmpty(r.bensMoveis)?.map(buildRtcInfoBensMoveisNt009)),
+    ...onlyDefined('condominios', r.condominios && buildRtcInfoCondominiosNt009(r.condominios)),
     valores: buildRtcInfoValoresIbsCbsNt009(r.valores),
   };
 }
@@ -687,6 +736,38 @@ function buildRtcInfoBensMoveisNt009(b: RtcInfoBensMoveisNt009): object {
     cNCMBemMovel: b.cNCMBemMovel,
     xNCMBemMovel: b.xNCMBemMovel,
     qtdNCMBemMovel: b.qtdNCMBemMovel,
+  };
+}
+
+function buildRtcInfoCondominiosNt009(c: RtcInfoCondominiosNt009): object {
+  return {
+    dVencOrig: formatDate(c.dVencOrig),
+    gCobranca: c.gCobranca.map(buildRtcCobrancaCondominioNt009),
+    ...onlyDefined('gDesconto', nonEmpty(c.gDesconto)?.map(buildRtcDescontoCondominioNt009)),
+  };
+}
+
+function buildRtcCobrancaCondominioNt009(c: RtcCobrancaCondominioNt009): object {
+  return {
+    tpCobranca: c.tpCobranca,
+    ...onlyDefined('xTpCobranca', c.xTpCobranca),
+    vCobranca: formatDecimal(c.vCobranca),
+    ...onlyDefined(
+      'gDetCobranca',
+      nonEmpty(c.gDetCobranca)?.map((d) => ({
+        tpDetCobranca: d.tpDetCobranca,
+        ...onlyDefined('xTpDetCobranca', d.xTpDetCobranca),
+        vDetCobranca: formatDecimal(d.vDetCobranca),
+      })),
+    ),
+  };
+}
+
+function buildRtcDescontoCondominioNt009(d: RtcDescontoCondominioNt009): object {
+  return {
+    tpDesconto: d.tpDesconto,
+    vDesconto: formatDecimal(d.vDesconto),
+    xTpDesconto: d.xTpDesconto,
   };
 }
 
@@ -847,6 +928,11 @@ export function formatDecimal(n: number): string {
   }
   if (Number.isInteger(n)) return n.toString();
   return n.toFixed(2);
+}
+
+/** `TSDec15V2Neg`: o mesmo formato de {@link formatDecimal}, com sinal opcional. */
+function formatSignedDecimal(n: number): string {
+  return n < 0 ? `-${formatDecimal(-n)}` : formatDecimal(n);
 }
 
 function formatOptionalDecimal(n: number | undefined): string | undefined {

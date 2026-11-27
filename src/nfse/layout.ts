@@ -100,7 +100,12 @@ export const FOREIGN_LAYOUT_FIELDS: Readonly<Record<Layout, readonly ForeignLayo
   // Presentes só no nt004 — estranhos num documento nt009.
   nt009: [
     inDps(['valores', 'vDedRed']), // TCInfoValores
+    inDps(['serv', 'comExt', 'nDI']), // TCComExterior (release 2: nDUIMP)
+    inDps(['serv', 'comExt', 'nRE']), // release 2: nDUE
+    inDps(['serv', 'comExt', 'vServMoeda']), // release 2: vFatura
     inDps(['IBSCBS', 'finNFSe']), // TCRTCInfoIBSCBS (no nt009 subiu para infDPS)
+    inDps(['IBSCBS', 'indDest']), // release 2: subiu para infDPS
+    inDps(['IBSCBS', 'dest']),
     inDps(['IBSCBS', 'imovel', 'inscImobFisc']), // TCRTCInfoImovel (no nt009 fica em gUnidImob)
     inDps(['IBSCBS', 'imovel', 'cCIB'], ['IBSCBS', 'imovel', 'identificacao']),
     inDps(['IBSCBS', 'imovel', 'end'], ['IBSCBS', 'imovel', 'identificacao']),
@@ -113,8 +118,17 @@ export const FOREIGN_LAYOUT_FIELDS: Readonly<Record<Layout, readonly ForeignLayo
   // Presentes só no nt009 — estranhos num documento nt004.
   nt004: [
     inDps(['finNFSe']), // TCInfDPS
+    inDps(['indDest']),
+    inDps(['dest']),
+    inDps(['serv', 'atvEvento', 'cMun']), // TCAtvEvento
+    inDps(['serv', 'comExt', 'nDUIMP']), // TCComExterior
+    inDps(['serv', 'comExt', 'nDUE']),
+    inDps(['serv', 'comExt', 'nFatura']),
+    inDps(['serv', 'comExt', 'vFatura']),
+    inDps(['serv', 'comExt', 'nContCambio']),
     inDps(['valores', 'vAjusteBC']), // TCInfoValores
     inDps(['IBSCBS', 'bensMoveis']), // TCRTCInfoIBSCBS
+    inDps(['IBSCBS', 'condominios']),
     inDps(['IBSCBS', 'imovel', 'cMun']), // TCRTCInfoImovel
     inDps(['IBSCBS', 'imovel', 'gLocacao']),
     inDps(['IBSCBS', 'imovel', 'gUnidImob']),

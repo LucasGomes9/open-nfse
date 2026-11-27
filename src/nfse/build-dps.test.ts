@@ -904,24 +904,24 @@ describe('nt009 inputs de alto nível', () => {
         ],
       },
     });
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.DestinatarioDistinto);
+    expect(dps.infDPS.dest).toEqual({
+      identificador: { CNPJ: '11222333000181' },
+      xNome: 'Destinatário Ltda',
+      end: {
+        localidade: { endNac: { cMun: '2111300', CEP: '65000000' } },
+        xLgr: 'Rua D',
+        nro: '4',
+        xBairro: 'Centro',
+      },
+      email: 'dest@example.test',
+    });
     expect(dps.infDPS.IBSCBS).toEqual({
       indFinal: IndicadorFinal.Sim,
       cIndOp: '020101',
       tpOper: TipoOperacao.FornecimentoComPagamentoJaRealizado,
       gRefNFSe: { refNFSe: [CHAVE_NFSE] },
       tpEnteGov: TipoEnteGovernamental.Municipio,
-      indDest: IndicadorDestinatario.DestinatarioDistinto,
-      dest: {
-        identificador: { CNPJ: '11222333000181' },
-        xNome: 'Destinatário Ltda',
-        end: {
-          localidade: { endNac: { cMun: '2111300', CEP: '65000000' } },
-          xLgr: 'Rua D',
-          nro: '4',
-          xBairro: 'Centro',
-        },
-        email: 'dest@example.test',
-      },
       imovel: {
         cMun: '2111300',
         gLocacao: {
@@ -1116,8 +1116,8 @@ describe('nt009 inputs de alto nível', () => {
       ...paramsNt009Minimos(),
       ibsCbs: { classificacao: { CST: '000', cClassTrib: '000001' } },
     });
-    expect(dps.infDPS.IBSCBS?.indDest).toBe(IndicadorDestinatario.TomadorEhDestinatario);
-    expect(dps.infDPS.IBSCBS && 'dest' in dps.infDPS.IBSCBS).toBe(false);
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.TomadorEhDestinatario);
+    expect('dest' in dps.infDPS).toBe(false);
     // Sem nenhum opcional da classificação, gIBSCBS não é gerado.
     expect(dps.infDPS.IBSCBS?.valores).toEqual({ trib: { CST: '000', cClassTrib: '000001' } });
     const xml = buildDpsXml(dps);
@@ -1144,8 +1144,8 @@ describe('nt009 inputs de alto nível', () => {
       },
     });
     expect(dps.infDPS.valores.vAjusteBC).toEqual({ ajusteIssqn: { vAjusteBCISSQN: 25 } });
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.TomadorEhDestinatario);
     expect(dps.infDPS.IBSCBS).toEqual({
-      indDest: IndicadorDestinatario.TomadorEhDestinatario,
       imovel: { cMun: '2111300' },
       valores: { trib: { CST: '000', cClassTrib: '000001' } },
     });
@@ -1763,9 +1763,7 @@ describe('nt009 inputs de alto nível', () => {
     const nfse = r.nfse.nfse;
     if (nfse.layout !== 'nt009') throw new Error('esperava nt009');
     expect(nfse.infNFSe.DPS.infDPS.valores.vAjusteBC?.ajusteIssqn).toEqual({ pAjusteBCISSQN: 10 });
-    expect(nfse.infNFSe.DPS.infDPS.IBSCBS?.indDest).toBe(
-      IndicadorDestinatario.DestinatarioDistinto,
-    );
+    expect(nfse.infNFSe.DPS.infDPS.indDest).toBe(IndicadorDestinatario.DestinatarioDistinto);
 
     // Os guards também rodam no caminho do client.
     await expect(

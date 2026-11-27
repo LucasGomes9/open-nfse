@@ -5,8 +5,10 @@ import type {
   AjusteBCIssqnNt009,
   AtvEvento,
   AtvEventoIdentificacao,
+  AtvEventoNt009,
   BeneficioMunicipal,
   ComExterior,
+  ComExteriorNt009,
   CServ,
   DocAjusteBCNt009,
   DocDedRedNt004,
@@ -49,10 +51,13 @@ import type {
   NFSe,
   ReferenciaDocDedRedNt004,
   RegTrib,
+  RtcCobrancaCondominioNt009,
+  RtcDescontoCondominioNt009,
   RtcDocumentoReferenciado,
   RtcIbsCbsNt004,
   RtcIbsCbsNt009,
   RtcInfoBensMoveisNt009,
+  RtcInfoCondominiosNt009,
   RtcInfoDest,
   RtcInfoIbsCbsNt004,
   RtcInfoIbsCbsNt009,
@@ -91,6 +96,7 @@ import type {
   RtcValoresIbsCbsNt009,
   RtcValoresIbsCbsUF,
   Serv,
+  ServNt009,
   Signature,
   Substituicao,
   TribFederal,
@@ -118,6 +124,7 @@ import type {
   MecanismoApoioComExPrestador,
   MecanismoApoioComExTomador,
   ModoPrestacao,
+  ModoPrestacaoNt009,
   MovimentacaoTemporariaBens,
   OpcaoSimplesNacional,
   ProcessoEmissao,
@@ -258,6 +265,7 @@ function parseInfNFSe(node: XmlObject): InfNFSeNt004 {
 function parseInfNFSeNt009(node: XmlObject, ctx: ParseContext): InfNFSeNt009 {
   return {
     ...parseInfNFSeBase(node),
+    ...optionalAssign('verCalcIBSCBS', optionalText(node, 'verCalcIBSCBS')),
     valores: parseValoresNFSeNt009(requireChild(node, 'valores')),
     ...optionalAssign('xOutInf', optionalText(node, 'xOutInf')),
     ...optionalAssign('IBSCBS', mapIfPresent(optionalChild(node, 'IBSCBS'), parseRtcIbsCbsNt009)),
@@ -1091,13 +1099,53 @@ function parseInfDPSNt009(node: XmlObject, ctx: ParseContext): InfDPSNt009 {
     ...optionalAssign('subst', mapIfPresent(optionalChild(node, 'subst'), parseSubstituicao)),
     prest: parseInfoPrestador(requireChild(node, 'prest')),
     ...optionalAssign('toma', mapIfPresent(optionalChild(node, 'toma'), parseInfoPessoaNt009)),
+    indDest: requireText(node, 'indDest') as IndicadorDestinatario,
+    ...optionalAssign('dest', mapIfPresent(optionalChild(node, 'dest'), parseRtcInfoDest)),
     ...optionalAssign('interm', mapIfPresent(optionalChild(node, 'interm'), parseInfoPessoaNt009)),
-    serv: parseServ(requireChild(node, 'serv')),
+    serv: parseServNt009(requireChild(node, 'serv')),
     valores: parseInfoValoresNt009(requireChild(node, 'valores')),
     ...optionalAssign(
       'IBSCBS',
       mapIfPresent(optionalChild(node, 'IBSCBS'), parseRtcInfoIbsCbsNt009),
     ),
+  };
+}
+
+function parseServNt009(node: XmlObject): ServNt009 {
+  return {
+    locPrest: parseLocPrest(requireChild(node, 'locPrest')),
+    cServ: parseCServ(requireChild(node, 'cServ')),
+    ...optionalAssign('comExt', mapIfPresent(optionalChild(node, 'comExt'), parseComExteriorNt009)),
+    ...optionalAssign('obra', mapIfPresent(optionalChild(node, 'obra'), parseInfoObra)),
+    ...optionalAssign(
+      'atvEvento',
+      mapIfPresent(optionalChild(node, 'atvEvento'), parseAtvEventoNt009),
+    ),
+    ...optionalAssign('infoCompl', mapIfPresent(optionalChild(node, 'infoCompl'), parseInfoCompl)),
+  };
+}
+
+function parseComExteriorNt009(node: XmlObject): ComExteriorNt009 {
+  return {
+    mdPrestacao: requireText(node, 'mdPrestacao') as ModoPrestacaoNt009,
+    vincPrest: requireText(node, 'vincPrest') as VinculoPrestacao,
+    tpMoeda: requireText(node, 'tpMoeda'),
+    ...optionalAssign('nFatura', optionalText(node, 'nFatura')),
+    ...optionalAssign('vFatura', optionalNumber(node, 'vFatura')),
+    mecAFComexP: requireText(node, 'mecAFComexP') as MecanismoApoioComExPrestador,
+    mecAFComexT: requireText(node, 'mecAFComexT') as MecanismoApoioComExTomador,
+    movTempBens: requireText(node, 'movTempBens') as MovimentacaoTemporariaBens,
+    ...optionalAssign('nDUIMP', optionalText(node, 'nDUIMP')),
+    ...optionalAssign('nDUE', optionalText(node, 'nDUE')),
+    mdic: requireText(node, 'mdic') as EnvioMDIC,
+    ...optionalAssign('nContCambio', optionalText(node, 'nContCambio')),
+  };
+}
+
+function parseAtvEventoNt009(node: XmlObject): AtvEventoNt009 {
+  return {
+    ...parseAtvEvento(node),
+    ...optionalAssign('cMun', optionalText(node, 'cMun')),
   };
 }
 
@@ -1139,6 +1187,7 @@ function parseInfoAjusteBCNt009(node: XmlObject): InfoAjusteBCNt009 {
   return {
     ...optionalAssign('ajusteIssqn', ajusteIssqn),
     ...optionalAssign('documentos', docs && docs.length > 0 ? { docAjusteBC: docs } : undefined),
+    ...optionalAssign('vAjusteBCIBSCBSComExt', optionalNumber(node, 'vAjusteBCIBSCBSComExt')),
   };
 }
 
@@ -1179,13 +1228,15 @@ function parseRtcInfoIbsCbsNt009(node: XmlObject): RtcInfoIbsCbsNt009 {
       'tpEnteGov',
       optionalText(node, 'tpEnteGov') as TipoEnteGovernamental | undefined,
     ),
-    indDest: requireText(node, 'indDest') as IndicadorDestinatario,
-    ...optionalAssign('dest', mapIfPresent(optionalChild(node, 'dest'), parseRtcInfoDest)),
     ...optionalAssign(
       'imovel',
       mapIfPresent(optionalChild(node, 'imovel'), parseRtcInfoImovelNt009),
     ),
     ...optionalAssign('bensMoveis', bensMoveis.length > 0 ? bensMoveis : undefined),
+    ...optionalAssign(
+      'condominios',
+      mapIfPresent(optionalChild(node, 'condominios'), parseRtcInfoCondominiosNt009),
+    ),
     valores: parseRtcInfoValoresIbsCbsNt009(requireChild(node, 'valores')),
   };
 }
@@ -1196,6 +1247,44 @@ function parseRtcInfoBensMoveisNt009(node: XmlObject): RtcInfoBensMoveisNt009 {
     xNCMBemMovel: requireText(node, 'xNCMBemMovel'),
     qtdNCMBemMovel: requireText(node, 'qtdNCMBemMovel'),
   };
+}
+
+function parseRtcInfoCondominiosNt009(node: XmlObject): RtcInfoCondominiosNt009 {
+  const descontos = elementos(node.gDesconto, 'gDesconto').map(parseRtcDescontoCondominioNt009);
+  return {
+    dVencOrig: coerceDateOnly(requireText(node, 'dVencOrig')),
+    gCobranca: elementos(node.gCobranca, 'gCobranca').map(parseRtcCobrancaCondominioNt009),
+    ...optionalAssign('gDesconto', descontos.length > 0 ? descontos : undefined),
+  };
+}
+
+function parseRtcCobrancaCondominioNt009(node: XmlObject): RtcCobrancaCondominioNt009 {
+  const detalhes = elementos(node.gDetCobranca, 'gDetCobranca').map((d) => ({
+    tpDetCobranca: requireText(d, 'tpDetCobranca'),
+    ...optionalAssign('xTpDetCobranca', optionalText(d, 'xTpDetCobranca')),
+    vDetCobranca: coerceNumber(requireText(d, 'vDetCobranca')),
+  }));
+  return {
+    tpCobranca: requireText(node, 'tpCobranca'),
+    ...optionalAssign('xTpCobranca', optionalText(node, 'xTpCobranca')),
+    vCobranca: coerceNumber(requireText(node, 'vCobranca')),
+    ...optionalAssign('gDetCobranca', detalhes.length > 0 ? detalhes : undefined),
+  };
+}
+
+function parseRtcDescontoCondominioNt009(node: XmlObject): RtcDescontoCondominioNt009 {
+  return {
+    tpDesconto: requireText(node, 'tpDesconto'),
+    vDesconto: coerceNumber(requireText(node, 'vDesconto')),
+    xTpDesconto: requireText(node, 'xTpDesconto'),
+  };
+}
+
+function elementos(valor: unknown, nome: string): XmlObject[] {
+  return asArray(valor).map((entry) => {
+    if (!isObject(entry)) throw new InvalidXmlError(`${nome} não é um elemento`);
+    return entry;
+  });
 }
 
 function parseRtcInfoImovelNt009(node: XmlObject): RtcInfoImovelNt009 {

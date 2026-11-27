@@ -507,9 +507,14 @@ export function buildDps(params: BuildDpsParams): DPS {
       // responsabilidade do serializer.
       const vAjusteBC = params.ajusteBC && buildAjusteBCNt009(params.ajusteBC);
       const vDescCondIncond = descontosLocacaoNt009(params);
+      const destinatario = params.ibsCbs?.destinatario;
       const infDPS: InfDPSNt009 = {
         ...comum,
         finNFSe: FinalidadeNFSe.Regular,
+        indDest: destinatario
+          ? IndicadorDestinatario.DestinatarioDistinto
+          : IndicadorDestinatario.TomadorEhDestinatario,
+        ...(destinatario ? { dest: buildDestNt009(destinatario) } : {}),
         valores: {
           vServPrest: valores.vServPrest,
           ...(vDescCondIncond ? { vDescCondIncond } : {}),
@@ -606,7 +611,7 @@ function buildDocAjusteBCNt009(d: DocumentoAjusteBCInputNt009): DocAjusteBCNt009
   };
 }
 
-/** `IbsCbsInputNt009` → `IBSCBS`. `indDest` é derivado da presença de `destinatario`. */
+/** `IbsCbsInputNt009` → `IBSCBS` (o `destinatario` vai para `infDPS/indDest` e `infDPS/dest`). */
 function buildIbsCbsNt009(i: IbsCbsInputNt009): RtcInfoIbsCbsNt009 {
   const refs = nonEmpty(i.nfseReferenciadas);
   const bens = nonEmpty(i.bensMoveis);
@@ -616,10 +621,6 @@ function buildIbsCbsNt009(i: IbsCbsInputNt009): RtcInfoIbsCbsNt009 {
     ...(i.tpOper !== undefined ? { tpOper: i.tpOper } : {}),
     ...(refs ? { gRefNFSe: { refNFSe: [...refs] } } : {}),
     ...(i.tpEnteGov !== undefined ? { tpEnteGov: i.tpEnteGov } : {}),
-    indDest: i.destinatario
-      ? IndicadorDestinatario.DestinatarioDistinto
-      : IndicadorDestinatario.TomadorEhDestinatario,
-    ...(i.destinatario ? { dest: buildDestNt009(i.destinatario) } : {}),
     ...(i.imovel ? { imovel: buildImovelNt009(i.imovel) } : {}),
     ...(bens
       ? {
@@ -1153,7 +1154,7 @@ function descontosLocacaoNt009(params: BuildDpsParamsNt009): VDescCondIncond | u
   };
 }
 
-function buildServ(serv: ServicoInput, cMunDefault: string): Serv {
+function buildServ(serv: ServicoInput, cMunDefault: string): Omit<Serv, 'comExt' | 'atvEvento'> {
   const cLocPrestacao = serv.codMunicipioPrestacao ?? cMunDefault;
   // E0315 — '000' não é código de tributação municipal válido (passa no XSD).
   if (serv.cTribMun === '000') {

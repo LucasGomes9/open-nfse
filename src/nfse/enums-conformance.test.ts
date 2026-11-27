@@ -3,6 +3,7 @@ import {
   IndicadorDestinatario,
   MecanismoApoioComExPrestador,
   MecanismoApoioComExTomador,
+  ModoPrestacaoNt009,
   RegimeEspecialTributacao,
   SituacaoNfse,
   TipoAjusteBCLocImoveisNt009,
@@ -47,7 +48,13 @@ describe('conformidade de enums com tiposSimples_v1.01.xsd', () => {
 });
 
 // Enums exclusivos do layout nt009 — valores de schemas/1.01-nt009/tiposSimples_v1.01.xsd.
-describe('conformidade de enums com o bundle nt009 (20261020)', () => {
+describe('conformidade de enums com o bundle nt009 (20261124)', () => {
+  it('ModoPrestacaoNt009 cobre TSModoPrestacao (0-5; 3 e 4 mudaram de significado no release 2)', () => {
+    expect(Object.values(ModoPrestacaoNt009).sort()).toEqual(['0', '1', '2', '3', '4', '5']);
+    expect(ModoPrestacaoNt009.MovimentoTemporarioPF).toBe('3');
+    expect(ModoPrestacaoNt009.ConsumoNoExterior).toBe('4');
+  });
+
   it('TipoAjusteBCNt009 cobre TSRTCTpAjusteBC', () => {
     expect(Object.values(TipoAjusteBCNt009).sort()).toEqual([
       '101',
